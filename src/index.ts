@@ -1,12 +1,15 @@
 import express from "express";
-import Deck from "./models/deck";
+import cors from 'cors'
 import { db } from "./db";
+import decks_router from "./routes/deck.routes";
 
 const app = express();
-const PORT = 3000;
+const PORT = 4000;
 
 // Middleware para JSON
 app.use(express.json());
+
+app.use(cors()); // TODO:
 
 db
   .authenticate()
@@ -19,11 +22,7 @@ db.sync({ alter: true }).then(() => {
 });
 // Rutas
 app.get('/healtcheck', (_, res) => { res.json({ success: true }) })
-app.get('/decks', async (_, res) => {
-
-  const decks = await Deck.findAll()
-  return res.json(decks)
-})
+app.use('/decks', decks_router)
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
